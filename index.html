@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Verification Portal</title>
+    
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           ROOT VARIABLES & BASE STYLES
+           ============================================ */
+        :root {
+            --primary-color: #0d6efd;
+            --primary-dark: #0b5ed7;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #212529;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============================================
+           NAVBAR STYLES
+           ============================================ */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            box-shadow: var(--shadow-md);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.35rem;
+            color: #fff !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand i {
+            font-size: 1.5rem;
+        }
+
+        /* ============================================
+           MAIN CONTENT AREA
+           ============================================ */
+        .main-content {
+            flex: 1;
+            padding: 3rem 0;
+        }
+
+        /* ============================================
+           SEARCH SECTION
+           ============================================ */
+        .search-section {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .search-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .search-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            box-shadow: var(--shadow-lg);
+            border-radius: 50px;
+            overflow: hidden;
+            background: var(--card-bg);
+            transition: var(--transition);
+        }
+
+        .search-wrapper:focus-within {
+            box-shadow: 0 8px 30px rgba(13, 110, 253, 0.25);
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            outline: none;
+            background: transparent;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .search-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* ============================================
+           LOADING SPINNER
+           ============================================ */
+        .loading-container {
+            display: none;
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .loading-container.active {
+            display: block;
+        }
+
+        .spinner-wrapper {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .custom-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(13, 110, 253, 0.1);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           ALERT MESSAGES
+           ============================================ */
+        .alert-container {
+            max-width: 600px;
+            margin: 1.5rem auto 0;
+            display: none;
+        }
+
+        .alert-container.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert {
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-danger {
+            background: #fff5f5;
+            color: #dc3545;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+        /* ============================================
+           RESULTS SECTION
+           ============================================ */
+        .results-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .results-section.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           COMPANY HEADER CARD
+           ============================================ */
+        .company-header-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .company-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        .meta-item i {
+            font-size: 1rem;
+        }
+
+        /* ============================================
+           STATUS BADGES
+           ============================================ */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-active::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        .status-open {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-open::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        /* ============================================
+           INFO CARDS
+           ============================================ */
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        .info-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .info-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .info-card-header i {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .info-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .info-card-body {
+            padding: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-row:first-child {
+            padding-top: 0;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        /* ============================================
+           TABLE STYLES
+           ============================================ */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .table-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .table-card-header i {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        .table-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .table-responsive {
+            margin: 0;
+        }
+
+        .custom-table {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .custom-table thead th {
+            background: #f8f9fa;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .custom-table tbody td {
+            padding: 1rem 1.5rem;
+            color: var(--text-dark);
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        /* ============================================
+           EMPTY STATE
+           ============================================ */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* ============================================
+           RESPONSIVE STYLES
+           ============================================ */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 2rem 0;
+            }
+
+            .search-title {
+                font-size: 1.5rem;
+            }
+
+            .search-btn {
+                padding: 1rem 1.25rem;
+            }
+
+            .search-btn span {
+                display: none;
+            }
+
+            .company-header-card {
+                padding: 1.5rem;
+            }
+
+            .company-name {
+                font-size: 1.35rem;
+            }
+
+            .company-meta {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .info-card {
+                margin-bottom: 1rem;
+            }
+
+            .custom-table {
+                font-size: 0.85rem;
+            }
+
+            .custom-table thead th,
+            .custom-table tbody td {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .search-wrapper {
+                border-radius: 12px;
+                flex-direction: column;
+            }
+
+            .search-btn {
+                justify-content: center;
+                border-radius: 0 0 12px 12px;
+            }
+
+            .search-btn span {
+                display: inline;
+            }
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .text-primary-custom {
+            color: var(--primary-color) !important;
+        }
+
+        .bg-light-custom {
+            background: #f0f4ff !important;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- ============================================
+         NAVBAR
+         ============================================ -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building-check"></i>
+                Company Verification Portal
+            </a>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         MAIN CONTENT
+         ============================================ -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Search Section -->
+            <section class="search-section">
+                <h1 class="search-title">Search Company Details</h1>
+                <p class="search-subtitle">Enter company name to verify registration and details</p>
+                
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <input 
+                            type="text" 
+                            class="search-input" 
+                            id="companySearchInput"
+                            placeholder="Enter company name (e.g., EVOLUTO PRIVATE LIMITED)"
+                            autocomplete="off"
+                        >
+                        <button class="search-btn" id="searchBtn" onclick="searchCompany()">
+                            <i class="bi bi-search"></i>
+                            <span>Search</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alert Container -->
+                <div class="alert-container" id="alertContainer">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <span id="alertMessage">No Company Found</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div class="loading-container" id="loadingContainer">
+                <div class="spinner-wrapper">
+                    <div class="custom-spinner"></div>
+                    <p class="loading-text">Searching company records...</p>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection">
+                <!-- Company Header Card -->
+                <div class="company-header-card">
+                    <h2 class="company-name" id="displayCompanyName"></h2>
+                    <div class="company-meta">
+                        <div class="meta-item">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Company ID: <span id="displayCompanyId"></span></span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Incorporated: <span id="displayIncorporationDate"></span></span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="bi bi-activity"></i>
+                            <span>Status: <span id="displayStatus"></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company Details Grid -->
+                <div class="row g-4">
+                    <!-- Registration Details -->
+                    <div class="col-lg-6">
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="bi bi-file-text"></i>
+                                <h3 class="info-card-title">Registration Details</h3>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">ROC Code</span>
+                                    <span class="info-value" id="rocCode"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Registration Number</span>
+                                    <span class="info-value" id="regNumber"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Company Category</span>
+                                    <span class="info-value" id="companyCategory"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Class of Company</span>
+                                    <span class="info-value" id="companyClass"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capital Information -->
+                    <div class="col-lg-6">
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="bi bi-cash-stack"></i>
+                                <h3 class="info-card-title">Capital Information</h3>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">Authorized Capital</span>
+                                    <span class="info-value" id="authCapital"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Paid-up Capital</span>
+                                    <span class="info-value" id="paidUpCapital"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="col-lg-6">
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="bi bi-geo-alt"></i>
+                                <h3 class="info-card-title">Contact Information</h3>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">Registered Address</span>
+                                    <span class="info-value" id="regAddress"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Email ID</span>
+                                    <span class="info-value" id="emailId"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Information -->
+                    <div class="col-lg-6">
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <i class="bi bi-calendar3"></i>
+                                <h3 class="info-card-title">Important Dates</h3>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">Date of Incorporation</span>
+                                    <span class="info-value" id="incorporationDate"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Directors Table -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <i class="bi bi-people"></i>
+                        <h3 class="table-card-title">Directors Information</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>DIN</th>
+                                    <th>Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="directorsTableBody">
+                                <!-- Directors will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Charges Table -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <i class="bi bi-bank"></i>
+                        <h3 class="table-card-title">Charges / Loans</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Assets</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chargesTableBody">
+                                <!-- Charges will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ============================================
+         FOOTER
+         ============================================ -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">&copy; 2026 Company Verification Portal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ============================================
+         JAVASCRIPT LOGIC
+         ============================================ -->
+    <script>
+        // ============================================
+        // DUMMY DATA - Company Information
+        // ============================================
+        const COMPANY_DATA = {
+            "company_name": "EVOLUTO PRIVATE LIMITED",
+            "company_id": "UP16XXXXXX3949",
+            "company_status": "Active",
+            "roc_code": "RoC-Delhi",
+            "registration_number": "XXXXXX",
+            "company_category": "Company limited by Shares",
+            "class_of_company": "Private",
+            "authorized_capital": "100000",
+            "paid_up_capital": "100000",
+            "date_of_incorporation": "2022-06-13",
+            "registered_address": "A-103, First Floor, Logix Technova, 201304",
+            "email_id": "info@gmail.in",
+            "directors": [
+                {
+                    "din": "97606249",
+                    "name": "Munna Bhaiya",
+                    "start_date": "2023-01-27",
+                    "end_date": "1800-01-01"
+                },
+                {
+                    "din": "59016762",
+                    "name": "Kaleen Bhaiya",
+                    "start_date": "2022-06-13",
+                    "end_date": "1800-01-01"
+                }
+            ],
+            "charges": [
+                {
+                    "assets": "Lien on Fixed Deposits (FD)",
+                    "amount": "10000000",
+                    "status": "OPEN"
+                },
+                {
+                    "assets": null,
+                    "amount": "700000000",
+                    "status": "OPEN"
+                }
+            ]
+        };
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        /**
+         * Format number with Indian comma separators
+         * @param {string|number} num - Number to format
+         * @returns {string} Formatted number with commas
+         */
+        function formatNumber(num) {
+            if (!num) return 'N/A';
+            const n = parseInt(num, 10);
+            if (isNaN(n)) return num;
+            return '₹ ' + n.toLocaleString('en-IN');
+        }
+
+        /**
+         * Format date from YYYY-MM-DD to readable format
+         * @param {string} dateStr - Date string
+         * @returns {string} Formatted date
+         */
+        function formatDate(dateStr) {
+            if (!dateStr || dateStr === '1800-01-01') return 'N/A';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            return date.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        /**
+         * Get status badge HTML
+         * @param {string} status - Status string
+         * @param {string} type - 'active' or 'open'
+         * @returns {string} HTML for status badge
+         */
+        function getStatusBadge(status, type) {
+            const badgeClass = type === 'active' ? 'status-active' : 'status-open';
+            return `<span class="status-badge ${badgeClass}">${status}</span>`;
+        }
+
+        /**
+         * Handle assets display - show N/A if null
+         * @param {string|null} assets - Assets string or null
+         * @returns {string} Display text
+         */
+        function formatAssets(assets) {
+            return assets || 'N/A';
+        }
+
+        // ============================================
+        // SEARCH FUNCTIONALITY
+        // ============================================
+
+        /**
+         * Main search function - triggered on search button click
+         */
+        function searchCompany() {
+            const searchInput = document.getElementById('companySearchInput');
+            const searchTerm = searchInput.value.trim();
+            const searchBtn = document.getElementById('searchBtn');
+            
+            // Hide previous results and alerts
+            hideResults();
+            hideAlert();
+            
+            // Validate input
+            if (!searchTerm) {
+                showAlert('Please enter a company name to search');
+                return;
+            }
+            
+            // Disable button and show loading
+            searchBtn.disabled = true;
+            showLoading();
+            
+            // Simulate API delay (1 second)
+            setTimeout(() => {
+                hideLoading();
+                searchBtn.disabled = false;
+                
+                // Check for exact match (case-insensitive)
+                if (searchTerm.toUpperCase() === COMPANY_DATA.company_name.toUpperCase()) {
+                    displayCompanyDetails();
+                } else {
+                    showAlert('No Company Found');
+                }
+            }, 1000);
+        }
+
+        // ============================================
+        // DISPLAY FUNCTIONS
+        // ============================================
+
+        /**
+         * Display company details in the results section
+         */
+        function displayCompanyDetails() {
+            // Populate header information
+            document.getElementById('displayCompanyName').textContent = COMPANY_DATA.company_name;
+            document.getElementById('displayCompanyId').textContent = COMPANY_DATA.company_id;
+            document.getElementById('displayIncorporationDate').textContent = formatDate(COMPANY_DATA.date_of_incorporation);
+            document.getElementById('displayStatus').innerHTML = getStatusBadge(COMPANY_DATA.company_status, 'active');
+            
+            // Populate registration details
+            document.getElementById('rocCode').textContent = COMPANY_DATA.roc_code;
+            document.getElementById('regNumber').textContent = COMPANY_DATA.registration_number;
+            document.getElementById('companyCategory').textContent = COMPANY_DATA.company_category;
+            document.getElementById('companyClass').textContent = COMPANY_DATA.class_of_company;
+            
+            // Populate capital information
+            document.getElementById('authCapital').textContent = formatNumber(COMPANY_DATA.authorized_capital);
+            document.getElementById('paidUpCapital').textContent = formatNumber(COMPANY_DATA.paid_up_capital);
+            
+            // Populate contact information
+            document.getElementById('regAddress').textContent = COMPANY_DATA.registered_address;
+            document.getElementById('emailId').textContent = COMPANY_DATA.email_id;
+            
+            // Populate date information
+            document.getElementById('incorporationDate').textContent = formatDate(COMPANY_DATA.date_of_incorporation);
+            
+            // Populate directors table
+            populateDirectorsTable();
+            
+            // Populate charges table
+            populateChargesTable();
+            
+            // Show results with animation
+            showResults();
+        }
+
+        /**
+         * Populate directors table
+         */
+        function populateDirectorsTable() {
+            const tbody = document.getElementById('directorsTableBody');
+            tbody.innerHTML = '';
+            
+            COMPANY_DATA.directors.forEach(director => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${director.din}</strong></td>
+                    <td>${director.name}</td>
+                    <td>${formatDate(director.start_date)}</td>
+                    <td>${formatDate(director.end_date)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        /**
+         * Populate charges table
+         */
+        function populateChargesTable() {
+            const tbody = document.getElementById('chargesTableBody');
+            tbody.innerHTML = '';
+            
+            COMPANY_DATA.charges.forEach(charge => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatAssets(charge.assets)}</td>
+                    <td><strong>${formatNumber(charge.amount)}</strong></td>
+                    <td>${getStatusBadge(charge.status, 'open')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ============================================
+        // UI CONTROL FUNCTIONS
+        // ============================================
+
+        /**
+         * Show loading spinner
+         */
+        function showLoading() {
+            document.getElementById('loadingContainer').classList.add('active');
+        }
+
+        /**
+         * Hide loading spinner
+         */
+        function hideLoading() {
+            document.getElementById('loadingContainer').classList.remove('active');
+        }
+
+        /**
+         * Show results section
+         */
+        function showResults() {
+            document.getElementById('resultsSection').classList.add('active');
+        }
+
+        /**
+         * Hide results section
+         */
+        function hideResults() {
+            document.getElementById('resultsSection').classList.remove('active');
+        }
+
+        /**
+         * Show alert message
+         * @param {string} message - Alert message to display
+         */
+        function showAlert(message) {
+            const alertContainer = document.getElementById('alertContainer');
+            document.getElementById('alertMessage').textContent = message;
+            alertContainer.classList.add('active');
+        }
+
+        /**
+         * Hide alert message
+         */
+        function hideAlert() {
+            document.getElementById('alertContainer').classList.remove('active');
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Allow search on Enter key press
+        document.getElementById('companySearchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchCompany();
+            }
+        });
+
+        // Clear alert when user starts typing
+        document.getElementById('companySearchInput').addEventListener('input', function() {
+            hideAlert();
+        });
+    </script>
+</body>
+</html>
